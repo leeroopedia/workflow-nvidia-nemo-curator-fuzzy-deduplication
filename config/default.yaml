@@ -1,0 +1,51 @@
+# =============================================================================
+# Fuzzy Deduplication Pipeline Configuration
+# =============================================================================
+# This configuration file controls all parameters for the MinHash + LSH
+# fuzzy deduplication pipeline.
+
+# --- I/O Settings ---
+io:
+  # Path to input dataset (directory of JSONL or Parquet files)
+  input_path: "./data/input"
+  # Format of input files: "jsonl" or "parquet"
+  input_filetype: "parquet"
+  # Target partition size for file grouping (e.g., "512MiB", "1GiB")
+  input_blocksize: "1GiB"
+  # File extensions to include (null = auto-detect from filetype)
+  input_file_extensions: null
+  # Name of the text column in the dataset
+  text_field: "text"
+
+  # Directory for intermediate pipeline artifacts (minhashes, buckets, edges, etc.)
+  cache_path: "./cache"
+  # Directory for final output (duplicate IDs and ID generator mapping)
+  output_path: "./output"
+
+# --- MinHash Settings ---
+minhash:
+  # Random seed for reproducible minhash permutations
+  seed: 42
+  # Character n-gram shingle width. Values >= 20 are recommended to limit
+  # false positives. Larger values increase specificity.
+  char_ngrams: 24
+  # Whether to use 64-bit hash functions (reduces collision probability
+  # for very large datasets, at the cost of more memory)
+  use_64bit_hash: false
+
+# --- LSH Settings ---
+lsh:
+  # Number of LSH bands. More bands increase recall (find more duplicates)
+  # at the cost of more candidate pairs and computation.
+  num_bands: 20
+  # Number of minhash values per band. Total hashes = num_bands * minhashes_per_band.
+  # More hashes per band increase precision (fewer false positives).
+  minhashes_per_band: 13
+  # Number of bands to process per shuffle iteration. Higher values reduce
+  # the number of iterations but increase memory usage.
+  bands_per_iteration: 5
+
+# --- Ray Executor Settings ---
+executor:
+  # Environment variables to pass to Ray workers (null = none)
+  env_vars: null
